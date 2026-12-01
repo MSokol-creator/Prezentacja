@@ -1,0 +1,191 @@
+---
+title: "Analiza zbioru Diamonds"
+author: "Michał Sokół"
+format:
+  revealjs:
+    theme: white
+    slide-number: true
+    transition: fade
+editor: visual
+---
+
+# Analiza zbioru Diamonds
+
+Autor: Michał Sokół
+
+Przedmiot: Wizualizacja danych
+
+# Cel prezentacji
+
+Celem prezentacji jest analiza zbioru danych `diamonds`
+znajdującego się w pakiecie `ggplot2`.
+
+Przeanalizujemy:
+
+- wielkość diamentów,
+- ceny,
+- jakość cięcia,
+- kolory,
+- czystość.
+
+# Opis zbioru danych
+
+Zbiór zawiera informacje o:
+
+- 53 940 diamentach,
+- ich cenie,
+- masie,
+- kolorze,
+- jakości cięcia,
+- czystości.
+
+Źródło: pakiet ggplot2.
+
+# Zmienne w zbiorze
+
+| Zmienna | Opis |
+|----------|----------|
+| carat | masa |
+| cut | jakość cięcia |
+| color | kolor |
+| clarity | czystość |
+| price | cena |
+
+# Podstawowe statystyki
+
+```{r}
+library(ggplot2)
+library(dplyr)
+
+diamonds %>%
+ summarise(
+  liczba = n(),
+  srednia_masa = mean(carat),
+  srednia_cena = mean(price)
+ )
+```
+
+# Przykładowe rekordy
+
+```{r}
+library(knitr)
+
+kable(head(diamonds))
+```
+
+# Co oznacza carat?
+
+Carat to jednostka masy stosowana dla kamieni szlachetnych.
+
+- 1 karat = 0,2 grama
+- większa wartość oznacza większy diament
+
+# Rozkład mas diamentów
+
+```{r}
+ggplot(diamonds, aes(carat)) +
+ geom_histogram(
+  binwidth = 0.1,
+  fill = "steelblue",
+  color = "black"
+ )
+```
+
+# Rozkład mas do 2 karatów
+
+```{r}
+smaller <- diamonds %>%
+ filter(carat <= 2)
+
+ggplot(smaller, aes(carat)) +
+ geom_histogram(
+  binwidth = 0.05,
+  fill = "orange",
+  color = "black"
+ )
+```
+
+# Największe diamenty
+
+```{r}
+diamonds %>%
+ arrange(desc(carat)) %>%
+ select(carat, price, cut) %>%
+ head(10) %>%
+ kable()
+```
+
+# Cena a wielkość
+
+```{r}
+ggplot(diamonds,
+       aes(carat, price)) +
+ geom_point(
+   alpha = 0.2,
+   color = "red"
+ )
+```
+
+# Jakość cięcia
+
+```{r}
+ggplot(diamonds,
+       aes(cut)) +
+ geom_bar(fill = "darkgreen")
+```
+
+# Średnia cena według jakości cięcia
+
+```{r}
+diamonds %>%
+ group_by(cut) %>%
+ summarise(
+   cena = mean(price)
+ ) %>%
+ ggplot(aes(cut, cena)) +
+ geom_col(fill = "skyblue")
+```
+
+# Kolory diamentów
+
+```{r}
+ggplot(diamonds,
+       aes(color)) +
+ geom_bar(fill = "orange")
+```
+
+# Czystość diamentów
+
+```{r}
+ggplot(diamonds,
+       aes(clarity)) +
+ geom_bar(fill = "purple")
+```
+
+# Zdjęcie diamentu
+
+![](https://upload.wikimedia.org/wikipedia/commons/6/6f/Brillanten.jpg)
+
+Źródło: Wikimedia Commons.
+
+# Ciekawostki
+
+- Najdroższe diamenty osiągają ceny powyżej 18 000 USD.
+- Większość obserwacji dotyczy małych diamentów.
+- Najpopularniejszą jakością cięcia jest Ideal.
+
+# Wnioski
+
+- Większość diamentów ma niewielką masę.
+- Większe diamenty są zazwyczaj droższe.
+- Jakość cięcia wpływa na cenę.
+- Rozkład cen nie jest równomierny.
+
+# Bibliografia
+
+1. Wickham H., ggplot2 package.
+2. Dokumentacja R.
+3. Wikimedia Commons.
+4. Hadley Wickham, Diamonds dataset.
+
+# Dziękuję za uwagę
